@@ -1,0 +1,38 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/buildings/main_building.tscn" id="1_mb"]
+
+[sub_resource type="Environment" id="env_test"]
+background_mode = 1
+background_color = Color(0.62, 0.74, 0.88, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.75, 0.78, 0.85, 1)
+ambient_light_energy = 0.8
+
+[sub_resource type="StandardMaterial3D" id="ground_mat"]
+albedo_color = Color(0.36, 0.5, 0.3, 1)
+roughness = 1.0
+
+[sub_resource type="PlaneMesh" id="ground_mesh"]
+material = SubResource("ground_mat")
+size = Vector2(400, 400)
+
+[node name="TestMainBuilding" type="Node3D"]
+
+[node name="MainBuilding" parent="." instance=ExtResource("1_mb")]
+
+[node name="Ground" type="MeshInstance3D" parent="."]
+mesh = SubResource("ground_mesh")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env_test")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.780869, 0.427144, -0.455842, -0.0, 0.729704, 0.683763, 0.624695, -0.53393, 0.569803, -40, 60, 50)
+light_energy = 1.1
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(0.928477, -0.049217, 0.368115, 0.0, 0.99118, 0.132521, -0.371391, -0.123043, 0.920288, 50, 28, 125)
+fov = 50.0
+far = 600.0
+current = true
