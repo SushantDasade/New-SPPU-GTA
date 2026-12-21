@@ -1094,8 +1094,8 @@ omni_range = 16
 [node name="Omni4" type="OmniLight3D" parent="Interior/Lights"]
 position = Vector3(29.85, 8.5, 0)
 light_color = Color(1, 0.92, 0.78, 1)
-light_energy = 1.3
-omni_range = 24
+light_energy = 0.9
+omni_range = 19
 
 
 [node name="Omni5" type="OmniLight3D" parent="Interior/Lights"]
