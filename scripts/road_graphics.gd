@@ -8,6 +8,9 @@ const ROAD_Y := 0.035
 const SIDEWALK_Y := 0.055
 
 static func build(world: Node3D, paths: Array[PackedVector2Array], metres_per_pixel: float, source_origin: Vector2) -> void:
+    if metres_per_pixel <= 0.0:
+        push_error("Road graphics require a positive map scale.")
+        return
     var root := Node3D.new()
     root.name = "CampusRoadNetwork"
     world.add_child(root)
@@ -63,8 +66,16 @@ static func _offset_at(points: Array[Vector3], index: int, offset: float) -> Vec
         var last_delta := Vector2(points[index].x - points[index - 1].x, points[index].z - points[index - 1].z).normalized()
         return point + Vector2(-last_delta.y, last_delta.x) * offset
 
-    var previous_delta := Vector2(points[index].x - points[index - 1].x, points[index].z - points[index - 1].z).normalized()
-    var next_delta := Vector2(points[index + 1].x - points[index].x, points[index + 1].z - points[index].z).normalized()
+    var previous_raw := Vector2(points[index].x - points[index - 1].x, points[index].z - points[index - 1].z)
+    var next_raw := Vector2(points[index + 1].x - points[index].x, points[index + 1].z - points[index].z)
+    if previous_raw.length_squared() < 0.0001 and next_raw.length_squared() < 0.0001:
+        return point
+    if previous_raw.length_squared() < 0.0001:
+        previous_raw = next_raw
+    if next_raw.length_squared() < 0.0001:
+        next_raw = previous_raw
+    var previous_delta := previous_raw.normalized()
+    var next_delta := next_raw.normalized()
     var previous_normal := Vector2(-previous_delta.y, previous_delta.x)
     var next_normal := Vector2(-next_delta.y, next_delta.x)
     var miter := previous_normal + next_normal
@@ -116,6 +127,9 @@ static func _make_curb_mesh(points: Array[Vector3], side: float) -> ArrayMesh:
     var top_y := SIDEWALK_Y + CURB_HEIGHT
 
     for i in range(points.size() - 1):
+        var segment_delta := Vector2(points[i + 1].x - points[i].x, points[i + 1].z - points[i].z)
+        if segment_delta.length_squared() < 0.0001:
+            continue
         var ia := _offset_at(points, i, inner_offset)
         var oa := _offset_at(points, i, outer_offset)
         var ib := _offset_at(points, i + 1, inner_offset)

@@ -140,14 +140,21 @@ func _build_campus_ground() -> void:
     var mesh_instance := MeshInstance3D.new()
     mesh_instance.name = "CampusGrass"
     mesh_instance.mesh = _make_polygon_mesh(campus_boundary, GRASS_Y)
+    if mesh_instance.mesh == null or mesh_instance.mesh.get_surface_count() == 0:
+        push_error("Campus boundary triangulation produced no ground surface; collision was not created.")
+        return
     mesh_instance.material_override = GROUND_MATERIALS.make_grass_material()
     add_child(mesh_instance)
 
-    # Walkable collision surface generated from the same campus polygon.
+    # Walkable collision surface generated only after a valid ground mesh exists.
+    var ground_shape := mesh_instance.mesh.create_trimesh_shape()
+    if ground_shape == null:
+        push_error("Campus ground collision could not be generated from the boundary mesh.")
+        return
     var ground_body := StaticBody3D.new()
     ground_body.name = "CampusGroundCollision"
     var ground_collision := CollisionShape3D.new()
-    ground_collision.shape = mesh_instance.mesh.create_trimesh_shape()
+    ground_collision.shape = ground_shape
     ground_body.add_child(ground_collision)
     add_child(ground_body)
 
@@ -234,6 +241,9 @@ func _make_polygon_mesh(points: PackedVector2Array, height: float) -> ArrayMesh:
     for p in points:
         vertices_2d.append(_to_world_point(p))
     var triangles := Geometry2D.triangulate_polygon(vertices_2d)
+    if vertices_2d.size() < 3 or triangles.size() < 3:
+        push_warning("A campus polygon has fewer than three valid triangulated vertices and was skipped.")
+        return ArrayMesh.new()
     var vertices := PackedVector3Array()
     var normals := PackedVector3Array()
     var uvs := PackedVector2Array()
