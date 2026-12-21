@@ -178,3 +178,13 @@ Static source review and GitHub re-fetch completed. A Godot 4.7.2 parser/import 
 - Empty/invalid polygon triangulations are skipped with a warning instead of being passed into mesh surface creation.
 - Re-fetched the changed scripts and checked the Main Building scene's subresource and external-resource IDs. No missing scene resource IDs were found.
 - These are static source checks only. Godot 4.7.2 import/parser and Android runtime testing remain pending.
+
+
+## Final recurring-error audit
+
+- Checked for the previously encountered invalid `const PackedVector2Array` declarations: none found.
+- Checked all source references for the previously missing `res://reference/sppu_plan_source.jpg`: no such dependency remains.
+- Checked camera setup: the active player camera is added to the scene tree before its per-frame `look_at` call, and its pitch is clamped away from the vertical singularity.
+- Checked for the invalid `Input.is_key_just_pressed()` API: none found; jump uses the configured `Input.is_action_just_pressed("jump")` action.
+- Explicitly set Android handheld orientation to landscape to match the mobile HUD layout and documented project target.
+- Re-fetched all changed files from GitHub. Static checks only; Godot 4.7.2 editor/import/parser and Android runtime testing have not been executed by the assistant.
