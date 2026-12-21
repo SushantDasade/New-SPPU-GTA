@@ -167,3 +167,14 @@ Static source review and GitHub re-fetch completed. A Godot 4.7.2 parser/import 
 - Reduced the intensity and range of the six existing interior OmniLights and softened emissive lamp brightness. No exterior lighting rig, dynamic shadows, volumetric effects or atmosphere system was added.
 - This is a restrained material and lighting pass intended to improve readability without a large mobile rendering cost.
 - Godot 4.7.2 import/parser and Android visual/performance checks remain pending. Inspect exterior colours in daylight and interior visibility in the hall and rooms before treating v2.0 as complete.
+
+
+## v2.0 source audit and defensive fixes
+
+- Road offset generation now handles repeated or near-zero adjacent points without normalizing a zero-length interior segment.
+- Kerb generation skips degenerate road segments before creating faces and normals.
+- Road graphics reject a non-positive map scale with a clear error.
+- Campus ground creation now checks that polygon triangulation produced a surface before attempting to create the walkable collision shape.
+- Empty/invalid polygon triangulations are skipped with a warning instead of being passed into mesh surface creation.
+- Re-fetched the changed scripts and checked the Main Building scene's subresource and external-resource IDs. No missing scene resource IDs were found.
+- These are static source checks only. Godot 4.7.2 import/parser and Android runtime testing remain pending.
