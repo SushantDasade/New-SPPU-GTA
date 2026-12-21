@@ -101,7 +101,7 @@ static func _make_strip(points: Array[Vector3], inner_offset: float, outer_offse
         uvs.append(Vector2(distance * uv_scale, 1.0))
         uvs.append(Vector2((distance + segment_length) * uv_scale, 0.0))
         uvs.append(Vector2((distance + segment_length) * uv_scale, 1.0))
-        indices.append_array(PackedInt32Array([base, base + 1, base + 2, base + 2, base + 1, base + 3]))
+        _append_quad_indices(indices, base, Vector3(inner_a.x, y, inner_a.y), Vector3(outer_a.x, y, outer_a.y), Vector3(inner_b.x, y, inner_b.y), Vector3.UP)
         distance += segment_length
 
     return _array_mesh(vertices, normals, uvs, indices)
@@ -141,7 +141,14 @@ static func _append_quad(vertices: PackedVector3Array, normals: PackedVector3Arr
     vertices.append_array(PackedVector3Array([p0, p1, p2, p3]))
     for j in range(4):
         normals.append(normal)
-    indices.append_array(PackedInt32Array([base, base + 1, base + 2, base + 2, base + 1, base + 3]))
+    _append_quad_indices(indices, base, p0, p1, p2, normal)
+
+static func _append_quad_indices(indices: PackedInt32Array, base: int, p0: Vector3, p1: Vector3, p2: Vector3, desired_normal: Vector3) -> void:
+    var face_normal := (p1 - p0).cross(p2 - p0)
+    if face_normal.dot(desired_normal) >= 0.0:
+        indices.append_array(PackedInt32Array([base, base + 1, base + 2, base + 2, base + 1, base + 3]))
+    else:
+        indices.append_array(PackedInt32Array([base, base + 2, base + 1, base + 2, base + 3, base + 1]))
 
 static func _array_mesh(vertices: PackedVector3Array, normals: PackedVector3Array, uvs: PackedVector2Array, indices: PackedInt32Array) -> ArrayMesh:
     var arrays := []
