@@ -15,6 +15,8 @@ const PLOT_Y: float = 0.02
 const ROAD_WIDTH: float = 8.0
 const BORDER_WIDTH: float = 3.0
 const MAIN_BUILDING_SCENE: PackedScene = preload("res://scenes/buildings/main_building.tscn")
+const ROAD_GRAPHICS = preload("res://scripts/road_graphics.gd")
+const GROUND_MATERIALS = preload("res://scripts/ground_materials.gd")
 
 var campus_boundary := PackedVector2Array([
     Vector2(105, 39), Vector2(300, 43), Vector2(490, 47),
@@ -138,7 +140,7 @@ func _build_campus_ground() -> void:
     var mesh_instance := MeshInstance3D.new()
     mesh_instance.name = "CampusGrass"
     mesh_instance.mesh = _make_polygon_mesh(campus_boundary, GRASS_Y)
-    mesh_instance.material_override = _material(Color(0.48, 0.60, 0.24), 1.0)
+    mesh_instance.material_override = GROUND_MATERIALS.make_grass_material()
     add_child(mesh_instance)
 
     # Walkable collision surface generated from the same campus polygon.
@@ -177,30 +179,7 @@ func _build_main_building() -> void:
     add_child(building)
 
 func _build_roads() -> void:
-    var parent := Node3D.new()
-    parent.name = "CampusRoadNetwork"
-    add_child(parent)
-    for i in range(road_paths.size()):
-        var road := MeshInstance3D.new()
-        road.name = "Road_%02d" % (i + 1)
-        road.mesh = _make_road_mesh(road_paths[i], ROAD_WIDTH, ROAD_Y)
-        road.material_override = _material(Color(0.24, 0.25, 0.23), 0.98)
-        parent.add_child(road)
-
-        # Rounded junctions/corners prevent visible gaps between road segments.
-        for point in road_paths[i]:
-            var cap := MeshInstance3D.new()
-            cap.name = "RoadJoin_%02d_%03d" % [i + 1, parent.get_child_count()]
-            var disc := CylinderMesh.new()
-            disc.top_radius = ROAD_WIDTH * 0.5
-            disc.bottom_radius = ROAD_WIDTH * 0.5
-            disc.height = 0.045
-            disc.radial_segments = 12
-            cap.mesh = disc
-            var world_point := _to_world_point(point)
-            cap.position = Vector3(world_point.x, ROAD_Y, world_point.y)
-            cap.material_override = road.material_override
-            parent.add_child(cap)
+    ROAD_GRAPHICS.build(self, road_paths, METRES_PER_PIXEL, SOURCE_ORIGIN)
 
 func _build_boundary_line() -> void:
     var parent := Node3D.new()
@@ -257,16 +236,19 @@ func _make_polygon_mesh(points: PackedVector2Array, height: float) -> ArrayMesh:
     var triangles := Geometry2D.triangulate_polygon(vertices_2d)
     var vertices := PackedVector3Array()
     var normals := PackedVector3Array()
+    var uvs := PackedVector2Array()
     var indices := PackedInt32Array()
     for p in vertices_2d:
         vertices.append(Vector3(p.x, height, p.y))
         normals.append(Vector3.UP)
+        uvs.append(Vector2(p.x / 12.0, p.y / 12.0))
     for index in triangles:
         indices.append(index)
     var arrays := []
     arrays.resize(Mesh.ARRAY_MAX)
     arrays[Mesh.ARRAY_VERTEX] = vertices
     arrays[Mesh.ARRAY_NORMAL] = normals
+    arrays[Mesh.ARRAY_TEX_UV] = uvs
     arrays[Mesh.ARRAY_INDEX] = indices
     var mesh := ArrayMesh.new()
     mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)

@@ -134,3 +134,15 @@ This is a source review and defensive-fix pass, not a claim of runtime certifica
 - New script `scripts/door.gd` (auto-open door; uses the `player` group already set by the player controller).
 - Upper floors / stairs, room subdivisions inside the wings and interior textures are not modelled yet.
 - Static validation only (resource IDs, parents, node names, load_steps). Not run in Godot 4.7.2; collision, door behaviour and lighting spill need an on-device check.
+
+
+## Version 1.9: ground and road graphics pass (in progress)
+
+Scope:
+- Basic grass surface texture with restrained colour variation. No dense grass meshes or expensive terrain detail.
+- Textured asphalt road surfaces using the existing traced road centre-lines and shared metre scale.
+- Paved sidewalks on both sides of each road path, with raised alternating light/dark kerb blocks.
+- Dashed centre markings on selected primary road paths only; local roads remain unmarked where a centre line would be inappropriate.
+- Existing campus boundary, road centre-line coordinates, Main Building placement, gameplay and lighting setup are not intentionally changed.
+- No new lighting or atmosphere effects are part of this graphics pass.
+- Android performance and visual inspection are pending after import on the target phone. Road junction seams, sidewalk continuity and marking placement must be checked in the running build before this version is called complete.
