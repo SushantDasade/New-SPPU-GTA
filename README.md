@@ -141,8 +141,19 @@ This is a source review and defensive-fix pass, not a claim of runtime certifica
 Scope:
 - Basic grass surface texture with restrained colour variation. No dense grass meshes or expensive terrain detail.
 - Textured asphalt road surfaces using the existing traced road centre-lines and shared metre scale.
-- Paved sidewalks on both sides of each road path, with raised alternating light/dark kerb blocks.
+- Paved sidewalks on both sides of each road path, with raised kerbs.
 - Dashed centre markings on selected primary road paths only; local roads remain unmarked where a centre line would be inappropriate.
 - Existing campus boundary, road centre-line coordinates, Main Building placement, gameplay and lighting setup are not intentionally changed.
 - No new lighting or atmosphere effects are part of this graphics pass.
 - Android performance and visual inspection are pending after import on the target phone. Road junction seams, sidewalk continuity and marking placement must be checked in the running build before this version is called complete.
+
+
+### v1.9 source audit fixes
+
+- Rebuilt road, sidewalk and kerb strips with shared mitered offsets at polyline bends to reduce open corner seams.
+- Replaced the flat kerb ribbon with a raised kerb mesh that includes top and vertical side faces.
+- Corrected triangle winding based on the intended face normal so strips render consistently on both sides of a road.
+- Added guards for short paths and empty generated meshes.
+- Kept the existing road centre-line coordinates and metre calibration unchanged.
+
+Static source review and GitHub re-fetch completed. A Godot 4.7.2 parser/import run and Android visual/performance test are still required; this source audit does not claim runtime validation.
