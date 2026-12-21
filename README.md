@@ -157,3 +157,13 @@ Scope:
 - Kept the existing road centre-line coordinates and metre calibration unchanged.
 
 Static source review and GitHub re-fetch completed. A Godot 4.7.2 parser/import run and Android visual/performance test are still required; this source audit does not claim runtime validation.
+
+
+## Version 2.0: Main Building visual refinement
+
+- Refined the Main Building's exterior palette toward warm Pune-era sandstone, pale architectural trim, darker roof tiles and deeper window recesses.
+- Refined the plinth, floor and interior plaster palette for clearer material separation.
+- Kept the existing building geometry, footprint, entrance orientation, collision, interior rooms, furniture, doors and labels unchanged.
+- Reduced the intensity and range of the six existing interior OmniLights and softened emissive lamp brightness. No exterior lighting rig, dynamic shadows, volumetric effects or atmosphere system was added.
+- This is a restrained material and lighting pass intended to improve readability without a large mobile rendering cost.
+- Godot 4.7.2 import/parser and Android visual/performance checks remain pending. Inspect exterior colours in daylight and interior visibility in the hall and rooms before treating v2.0 as complete.
